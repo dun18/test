@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bảng giá dịch vụ số</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <h1>Bảng giá dịch vụ số</h1>
+      <p>Cập nhật tự động từ file dữ liệu, giá cạnh tranh làm giá chính.</p>
+      <a href="#pricing" class="btn-primary">Xem bảng giá</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="filters">
+      <input id="searchInput" type="text" placeholder="Tìm theo tên sản phẩm..." />
+      <select id="typeFilter">
+        <option value="">Loại tài khoản (Tất cả)</option>
+        <option value="Chính Chủ">Chính Chủ</option>
+        <option value="Acc Cấp">Acc Cấp</option>
+        <option value="Key">Key</option>
+      </select>
+      <select id="timeFilter">
+        <option value="">Thời hạn (Tất cả)</option>
+        <option value="Ngày">Theo ngày</option>
+        <option value="Tháng">Theo tháng</option>
+        <option value="Năm">Theo năm</option>
+        <option value="Vĩnh viễn">Vĩnh viễn</option>
+      </select>
+    </section>
+
+    <section id="pricing" class="card-grid">
+      <!-- JS render cards -->
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Bảng giá update từ file Team-Tan-Du-Bang-Gia.csv</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    const container = document.getElementById("pricing");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+    const timeFilter = document.getElementById("timeFilter");
+
+    function matchTime(dateText = "") {
+      if (!timeFilter.value) return true;
+      const v = timeFilter.value;
+      if (v === "Vĩnh viễn") return dateText.includes("Vĩnh viễn");
+      if (v === "Ngày") return dateText.includes("ngày") || dateText.includes("Ngày");
+      if (v === "Tháng") return dateText.includes("tháng") || dateText.includes("Tháng");
+      if (v === "Năm") return dateText.includes("Năm") || dateText.includes("năm");
+      return true;
+    }
+
+    function render() {
+      const keyword = searchInput.value.trim().toLowerCase();
+      const typeVal = typeFilter.value;
+
+      container.innerHTML = "";
+
+      PRODUCTS
+        .filter(p => p.ten && p.giaChinh)
+        .filter(p => !keyword || p.ten.toLowerCase().includes(keyword))
+        .filter(p => !typeVal || (p.loai && p.loai.includes(typeVal)))
+        .filter(p => matchTime(p.date || ""))
+        .forEach(p => {
+          const card = document.createElement("article");
+          card.className = "card";
+
+          card.innerHTML = `
+            <div class="card-header">
+              <h2>${p.ten}</h2>
+              ${p.goiphan ? `<span class="badge">${p.goiphan}</span>` : ""}
+            </div>
+            <p class="benefit">${p.quyenLoi || ""}</p>
+            <ul class="meta">
+              ${p.date ? `<li><strong>Thời hạn:</strong> ${p.date}</li>` : ""}
+              ${p.loai ? `<li><strong>Loại:</strong> ${p.loai}</li>` : ""}
+              ${p.baoHanh ? `<li><strong>Bảo hành:</strong> ${p.baoHanh}</li>` : ""}
+              ${p.stock ? `<li><strong>Stock:</strong> ${p.stock}</li>` : ""}
+            </ul>
+            <div class="price-block">
+              <span class="price-main">${p.giaChinh}</span>
+              <span class="price-label">Giá cạnh tranh</span>
+            </div>
+            ${p.luuY ? `<button class="btn-ghost" onclick="alert('${p.luuY.replace(/'/g, "\\'")}')">Xem lưu ý</button>` : ""}
+          `;
+          container.appendChild(card);
+        });
+    }
+
+    searchInput.addEventListener("input", render);
+    typeFilter.addEventListener("change", render);
+    timeFilter.addEventListener("change", render);
+
+    render();
+  </script>
+</body>
+</html>
